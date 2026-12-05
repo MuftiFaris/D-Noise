@@ -3,10 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import denoise_manual as core
-import lesson_engine as engine
+import citra as engine
+import denoise as io_png
 import server
-from test_lesson_engine import Request
+from test_server import Request
 
 
 class AnalysisTests(unittest.TestCase):
@@ -30,26 +30,26 @@ class AnalysisTests(unittest.TestCase):
                 engine.image_analysis([[3],[9]],row)
 
     def test_prepare_and_every_method_return_consistent_analysis(self):
-        saved=server.DATA
+        saved=server.data_dir
         tokens=[]
         try:
             with tempfile.TemporaryDirectory() as folder:
-                server.DATA=Path(folder)
+                server.data_dir=Path(folder)
                 clean=[[x*20+y for x in range(9)] for y in range(9)]
-                core.write_png_gray(server.DATA/'sample.png',clean)
+                io_png.write_png_gray(server.data_dir/'sample.png',clean)
                 for noise in (5,10,20,30):
                     req=Request('/api/prepare',dict(image='sample.png',noise=noise,seed=42))
                     server.Handler.do_POST(req)
                     self.assertEqual(req.status,200)
                     data=req.data;token=data['session'];tokens.append(token)
-                    self.assertEqual(server.SESSIONS[token]['results'],{})
+                    self.assertEqual(server.sessions[token]['results'],{})
                     self.assertEqual(data['baseline']['original'],dict(mse=0,psnr=None,ssim=1))
-                    noisy=core.add_salt_pepper(clean,noise,42)
+                    noisy=engine.add_salt_pepper(clean,noise,42)
                     for key,image in [('original',clean),('noisy',noisy)]:
                         self.assertEqual(data['analysis'][key],engine.image_analysis(image))
-                        measured=engine.manual_metrics(clean,image)
+                        measured=engine.evaluate_metrics(clean,image)
                         self.assertEqual(data['baseline'][key],{k:measured[k] for k in ('mse','psnr','ssim')})
-                    for method,fn in enumerate((core.median_filter,core.adaptive_median_filter,core.gaussian_filter)):
+                    for method,fn in enumerate((engine.median_filter,engine.adaptive_median_filter,engine.gaussian_filter)):
                         req=Request('/api/process',dict(session=token,method=method))
                         server.Handler.do_POST(req)
                         events=[json.loads(line) for line in req.wfile.getvalue().splitlines()]
@@ -58,8 +58,8 @@ class AnalysisTests(unittest.TestCase):
                         self.assertEqual(result['analysis'],engine.image_analysis(fn(noisy)))
                         json.dumps(result,allow_nan=False)
         finally:
-            server.DATA=saved
-            for token in tokens:server.SESSIONS.pop(token,None)
+            server.data_dir=saved
+            for token in tokens:server.sessions.pop(token,None)
 
 
 if __name__=='__main__':unittest.main()

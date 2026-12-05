@@ -1,26 +1,11 @@
-/* ==========================================================================
-   Ruang Citra — Design System & Visual Styles
-   Palette:
-     Slate Blue:    #2F4454 (Primary background & main canvas)
-     Deep Burgundy: #2E151B (Dark contrast surface & container accent)
-     Dusty Pink:    #DA7B93 (Accent, highlight & interactive elements)
-     Muted Teal:    #376E6F (Secondary accent & supporting components)
-     Dark Teal:     #1C3334 (Dark surface & primary workspace panel)
-   ========================================================================== */
-
 :root {
-  /* ------------------------------------------------------------------------
-   * 1. CORE DESIGN PALETTE
-   * ------------------------------------------------------------------------ */
+
   --color-slate-blue: #2F4454;
   --color-burgundy: #2E151B;
   --color-pink: #DA7B93;
   --color-teal: #376E6F;
   --color-dark-teal: #1C3334;
 
-  /* ------------------------------------------------------------------------
-   * 2. SEMANTIC ROLES & SURFACES
-   * ------------------------------------------------------------------------ */
   --color-bg: var(--color-slate-blue);
   --color-surface-sidebar: #281419;
   --color-surface-workspace: #1B3132;
@@ -29,9 +14,6 @@
   --color-surface-inner: #132425;
   --color-surface-header: rgba(46, 21, 27, 0.85);
 
-  /* ------------------------------------------------------------------------
-   * 3. INTERACTIVE ACCENTS & FEEDBACK
-   * ------------------------------------------------------------------------ */
   --color-accent-pink: var(--color-pink);
   --color-accent-pink-hover: #E58EA4;
   --color-accent-pink-active: #C4677E;
@@ -43,18 +25,12 @@
   --color-accent-teal-tint: rgba(55, 110, 111, 0.22);
   --color-teal-highlight: #4EA5A7;
 
-  /* ------------------------------------------------------------------------
-   * 4. TYPOGRAPHY & CONTRAST
-   * ------------------------------------------------------------------------ */
   --color-text-white: #FFFFFF;
   --color-text-primary: #F8FAFC;
   --color-text-secondary: #CBD5E1;
   --color-text-muted: #8FA2B2;
   --color-text-dark: #192D2E;
 
-  /* ------------------------------------------------------------------------
-   * 5. BORDERS & SHADOWS
-   * ------------------------------------------------------------------------ */
   --color-border-subtle: rgba(255, 255, 255, 0.08);
   --color-border-teal: rgba(55, 110, 111, 0.42);
   --color-border-pink: rgba(218, 123, 147, 0.35);
@@ -65,18 +41,12 @@
   --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.45);
   --shadow-pink: 0 4px 20px rgba(218, 123, 147, 0.35);
 
-  /* ------------------------------------------------------------------------
-   * 6. CHART DATA SERIES (Scientific Clarity Palette for White Background)
-   * ------------------------------------------------------------------------ */
-  --series-0: #0F172A; /* Citra asli (Reference): Deep Slate Charcoal (Solid) */
-  --series-1: #E11D48; /* Citra noisy: Vivid Crimson / Rose Coral (Dotted) */
-  --series-2: #0D9488; /* Median Filter: Deep Muted Teal (Dashed) */
-  --series-3: #2563EB; /* Adaptive Median: Royal Sapphire Blue (Dash-dot) */
-  --series-4: #D97706; /* Gaussian Filter: Warm Amber Ochre (Dash-dot-dot) */
+  --series-0: #0F172A;
+  --series-1: #E11D48;
+  --series-2: #0D9488;
+  --series-3: #2563EB;
+  --series-4: #D97706;
 
-  /* ------------------------------------------------------------------------
-   * 7. LEGACY VARIABLES ALIGNMENT (Ensures 100% JS & SVG compatibility)
-   * ------------------------------------------------------------------------ */
   --color-paper: var(--color-slate-blue);
   --color-surface: var(--color-dark-teal);
   --color-ink: var(--color-text-primary);
@@ -97,7 +67,6 @@
   --color-error: #E57373;
   --color-transparent: transparent;
 
-  /* Typography families & radius */
   --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-body: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, "Liberation Mono", monospace;
@@ -106,9 +75,6 @@
   --radius-lg: 16px;
 }
 
-/* ==========================================================================
-   Base Styles & Reset
-   ========================================================================== */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -125,7 +91,7 @@ html {
 
 body {
   background-color: var(--color-slate-blue);
-  background-image: 
+  background-image:
     radial-gradient(1100px 600px at 85% 0%, rgba(218, 123, 147, 0.1) 0%, transparent 70%),
     radial-gradient(850px 650px at 10% 35%, rgba(55, 110, 111, 0.16) 0%, transparent 70%),
     radial-gradient(750px 550px at 70% 80%, rgba(46, 21, 27, 0.3) 0%, transparent 70%);
@@ -214,7 +180,6 @@ p {
   display: none !important;
 }
 
-/* Skip link for keyboard accessibility */
 .skip-link {
   position: absolute;
   top: -100px;
@@ -234,9 +199,6 @@ p {
   top: 16px;
 }
 
-/* ==========================================================================
-   Header & Masthead
-   ========================================================================== */
 .masthead {
   max-width: 400px;
   margin: 0 auto;
@@ -263,9 +225,6 @@ p {
   margin: 0;
 }
 
-/* ==========================================================================
-   Page Layout & Headings
-   ========================================================================== */
 .page {
   max-width: 1540px;
   margin: auto;
@@ -327,9 +286,6 @@ p {
   }
 }
 
-/* ==========================================================================
-   Workbench Split Layout (Two Distinct Cards with Independent Scrolling)
-   ========================================================================== */
 .lab-layout {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
@@ -337,7 +293,6 @@ p {
   align-items: stretch;
 }
 
-/* Desktop Independent Scroll Environment */
 @media (min-width: 900px) and (min-height: 560px) {
   body {
     height: 100vh;
@@ -373,9 +328,6 @@ p {
   }
 }
 
-/* ==========================================================================
-   CARD 1: Setup Sidebar (Deep Burgundy Surface — Independent Scroll)
-   ========================================================================== */
 .setup {
   min-width: 0;
   background: linear-gradient(180deg, #2A1318 0%, #1E0C10 100%);
@@ -391,7 +343,6 @@ p {
   scrollbar-gutter: stable;
 }
 
-/* Deep Burgundy Custom Scrollbar */
 .setup::-webkit-scrollbar {
   width: 7px;
 }
@@ -454,7 +405,6 @@ p {
   margin-top: 4px;
 }
 
-/* Image Gallery */
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -542,7 +492,6 @@ p {
   border-left: 3px solid var(--color-pink);
 }
 
-/* Form Controls & Inputs */
 .control-group {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 14px;
@@ -626,7 +575,6 @@ input:focus-visible, select:focus-visible {
   box-shadow: 0 0 0 3px rgba(218, 123, 147, 0.25);
 }
 
-/* Buttons */
 .primary {
   background: var(--color-pink);
   color: var(--color-text-dark);
@@ -765,9 +713,6 @@ input:focus-visible, select:focus-visible {
   border: 1px solid rgba(55, 110, 111, 0.3);
 }
 
-/* ==========================================================================
-   CARD 2: Workspace Area (Dark Teal / Muted Teal Surface — Independent Scroll)
-   ========================================================================== */
 .workspace {
   background: linear-gradient(175deg, #1C3334 0%, #132425 100%);
   border: 1px solid rgba(55, 110, 111, 0.5);
@@ -783,7 +728,6 @@ input:focus-visible, select:focus-visible {
   scrollbar-gutter: stable;
 }
 
-/* Muted Teal Custom Scrollbar */
 .workspace::-webkit-scrollbar {
   width: 7px;
 }
@@ -803,7 +747,6 @@ input:focus-visible, select:focus-visible {
   box-shadow: 0 0 10px rgba(78, 171, 166, 0.6);
 }
 
-/* Sticky Header inside Workspace */
 .workspace-top {
   display: flex;
   justify-content: space-between;
@@ -867,7 +810,6 @@ input:focus-visible, select:focus-visible {
   border-left-color: var(--color-error);
 }
 
-/* Panel Headings */
 .panel-heading {
   display: flex;
   justify-content: space-between;
@@ -880,7 +822,6 @@ input:focus-visible, select:focus-visible {
   margin-bottom: 0;
 }
 
-/* Input Images */
 .image-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -961,7 +902,6 @@ figcaption span {
   margin: 14px 0 28px;
 }
 
-/* Method Cards */
 .result-heading {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 24px;
@@ -1195,9 +1135,6 @@ progress::-moz-progress-bar {
   color: var(--color-text-muted);
 }
 
-/* ==========================================================================
-   Summary & Quality Analysis Panel (Dusty Pink / Teal Accents)
-   ========================================================================== */
 .visual-summary {
   border-top: 2px solid var(--color-pink);
   margin-top: 36px;
@@ -1455,14 +1392,10 @@ select option {
   font-size: 11px;
 }
 
-/* ==========================================================================
-   Chart Series & Pure Line Hover Isolation
-   ========================================================================== */
 .chart-series {
   cursor: pointer;
 }
 
-/* Wide transparent hit target (16px width) captures mouse hover effortlessly */
 .chart-hit-area {
   stroke: transparent;
   stroke-width: 16px;
@@ -1478,7 +1411,6 @@ select option {
               filter 0.15s ease;
 }
 
-/* Responsive curve hover: highlights active line cleanly, gently dims others */
 .analysis-chart:has(.chart-series:hover) .chart-curve,
 .analysis-chart.has-active-series .chart-curve {
   opacity: 0.22;
@@ -1579,9 +1511,6 @@ select option {
   margin-top: 16px;
 }
 
-/* ==========================================================================
-   Method Notes Section (Integrated in Workspace)
-   ========================================================================== */
 .method-notes {
   display: grid;
   grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
@@ -1677,9 +1606,6 @@ select option {
   color: var(--color-accent-pink-hover);
 }
 
-/* ==========================================================================
-   Footer
-   ========================================================================== */
 .footer {
   margin-top: 32px;
   padding: 20px 0 8px;
@@ -1708,9 +1634,6 @@ select option {
   color: var(--color-accent-pink-hover);
 }
 
-/* ==========================================================================
-   Animations & Transitions
-   ========================================================================== */
 .reveal-image, .method-card.complete .image-frame {
   animation: image-reveal 0.35s ease-out;
 }
@@ -1720,9 +1643,6 @@ select option {
   to { opacity: 1; }
 }
 
-/* ==========================================================================
-   Responsive Design Breakpoints
-   ========================================================================== */
 @media (max-width: 1100px) {
   .lab-layout {
     grid-template-columns: 280px minmax(0, 1fr);

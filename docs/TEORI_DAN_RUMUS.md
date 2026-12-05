@@ -4,7 +4,7 @@ Dokumentasi lengkap teori, rumus matematika, dan implementasi untuk setiap algor
 
 ---
 
-## 📋 Daftar Isi
+## Daftar Isi
 
 1. [Noise: Salt-and-Pepper](#1-noise-salt-and-pepper)
 2. [Median Filter](#2-median-filter)
@@ -17,7 +17,7 @@ Dokumentasi lengkap teori, rumus matematika, dan implementasi untuk setiap algor
 
 ## 1. Noise: Salt-and-Pepper
 
-### 📖 Teori
+### Teori
 
 **Salt-and-Pepper Noise** adalah jenis noise impulsif yang mengubah sejumlah piksel random menjadi nilai ekstrem:
 - **Salt**: Piksel berubah menjadi putih (255 untuk 8-bit)
@@ -28,7 +28,7 @@ Noise ini umum terjadi pada:
 - Sensor imaging dengan dead pixels
 - Kompresi image yang buruk
 
-### 🧮 Rumus Matematika
+### Rumus Matematika
 
 Jika persentase noise adalah P%, maka jumlah piksel yang diubah:
 
@@ -55,7 +55,7 @@ for i, pos in enumerate(positions):
     image[y][x] = 0 if (i % 2 == 0) else 255
 ```
 
-### 💻 Implementasi Kode
+### Implementasi Kode
 
 ```python
 def add_salt_pepper(image, percent, seed):
@@ -87,7 +87,7 @@ def add_salt_pepper(image, percent, seed):
     return out
 ```
 
-### ✅ Contoh
+### Contoh
 
 Image 256×256 dengan noise 10%, seed 42:
 
@@ -101,7 +101,7 @@ Hasil: ~3277 pixel hitam (pepper), ~3277 pixel putih (salt)
 
 ## 2. Median Filter
 
-### 📖 Teori
+### Teori
 
 **Median Filter** adalah filter berbasis ranking yang mengganti setiap piksel dengan nilai median dari neighborhood-nya.
 
@@ -116,7 +116,7 @@ Hasil: ~3277 pixel hitam (pepper), ~3277 pixel putih (salt)
 
 **Ukuran Kernel:** Biasanya 3×3 atau 5×5 (harus ganjil)
 
-### 🧮 Rumus Matematika
+### Rumus Matematika
 
 Untuk setiap piksel `(x, y)`, ambil nilai-nilai di dalam kernel neighborhood ukuran `K×K`:
 
@@ -148,14 +148,14 @@ Sorted: [98, 99, 100, 101, 101, 102, 102, 103, 255]
 Median (index 4): 101
 ```
 
-Piksel noise (255) tergantikan dengan 101 ✓
+Piksel noise (255) tergantikan dengan 101.
 
-### 💻 Implementasi Kode
+### Implementasi Kode
 
 ```python
 def insertion_sort(values):
     """
-    Sort manual menggunakan insertion sort.
+    Urutkan nilai menggunakan insertion sort.
     Tidak mengubah list original.
     
     Args:
@@ -228,7 +228,7 @@ def median_filter(image, size=3):
     1. Pad image dengan replicate edge
     2. Untuk setiap piksel:
        a. Ekstrak neighborhood kernel
-       b. Sort nilai secara manual
+       b. Urutkan nilai dengan insertion sort
        c. Ambil median (nilai tengah)
     3. Return image filtered
     
@@ -259,7 +259,7 @@ def median_filter(image, size=3):
     return result
 ```
 
-### ✅ Contoh
+### Contoh
 
 ```
 3×3 kernel, input dengan noise:
@@ -273,7 +273,7 @@ Input:   Output:
 
 ## 3. Adaptive Median Filter
 
-### 📖 Teori
+### Teori
 
 **Adaptive Median Filter** adalah evolusi dari Median Filter yang:
 1. Dimulai dari kernel kecil (3×3)
@@ -301,7 +301,7 @@ ELSE
 
 **Adaptivitas:** Jika Tahap A gagal di ukuran 3×3, coba 5×5, lalu 7×7.
 
-### 🧮 Rumus Matematika
+### Rumus Matematika
 
 Untuk kernel ukuran `S`:
 
@@ -329,7 +329,7 @@ ELSE
     output = z_med     (replace noise)
 ```
 
-### 💻 Implementasi Kode
+### Implementasi Kode
 
 ```python
 def adaptive_median_filter(image, max_size=7):
@@ -404,7 +404,7 @@ def adaptive_median_filter(image, max_size=7):
     return result
 ```
 
-### ✅ Contoh
+### Contoh
 
 Kernel 3×3 dengan piksel noise di tengah:
 
@@ -425,7 +425,7 @@ A1=0, fail lagi! → Perbesar ke 7×7
 
 ## 4. Gaussian Filter
 
-### 📖 Teori
+### Teori
 
 **Gaussian Filter** adalah low-pass filter yang menggunakan distribusi Gaussian (normal distribution) sebagai kernel weights.
 
@@ -447,9 +447,9 @@ Dimana:
 - Salt-and-pepper noise besar masih berpengaruh ke neighbor pixels
 - Blur dapat menghapus detail
 
-### 🧮 Rumus Matematika
+### Rumus Matematika
 
-**Kernel 3×3 Default (σ = sqrt(1/(2×ln(2))) ≈ 0.849):**
+**Kernel 3×3 Default (standar buku teks, dibagi 16):**
 
 ```
 Kernel weights (normalized):
@@ -484,61 +484,46 @@ Image patch:     Kernel:        Hasil:
 ≈ ROUND(139.25) = 139
 ```
 
-### 💻 Implementasi Kode
+### Implementasi Kode
 
 ```python
+kernel_gaussian_3x3 = [
+    [1, 2, 1],
+    [2, 4, 2],
+    [1, 2, 1],
+]
+
+
 def gaussian_kernel(size=3, sigma=None):
     """
     Generate Gaussian kernel dengan normalization.
     
-    Rumus: G(u,v) = exp(-(u² + v²) / (2σ²))
-    
-    Args:
-        size: int — kernel size (harus ganjil)
-        sigma: float — standard deviation
-                      Default: sqrt(1/(2×ln(2))) untuk legacy compatibility
-    
-    Returns:
-        List[List[float]] — normalized kernel (sum = 1.0)
-    
-    Contoh output (size=3, default sigma):
-    [[0.0625, 0.125, 0.0625],
-     [0.125,  0.25,  0.125 ],
-     [0.0625, 0.125, 0.0625]]
+    Untuk size=3 dan sigma=None, dipakai kernel diskret standar [1,2,1; 2,4,2; 1,2,1] / 16.
+    Untuk ukuran atau sigma lain, dihitung dari G(u,v) = exp(-(u² + v²) / (2σ²)).
     """
     validate_window_size(size)
-    
     if sigma is None:
-        # Default sigma untuk kernel 3×3 → bobot [1,2,1]
-        sigma = math.sqrt(1.0 / (2.0 * math.log(2.0)))
-    
-    if isinstance(sigma, bool) or not isinstance(sigma, (int, float)) or not math.isfinite(sigma) or sigma <= 0:
+        if size == 3:
+            return [[v / 16 for v in row] for row in kernel_gaussian_3x3]
+        sigma = 1.0
+    if type(sigma) not in (int, float) or not math.isfinite(sigma) or sigma <= 0:
         raise ValueError("Sigma harus angka positif dan berhingga")
-    
+
     radius = size // 2
     kernel = []
     total_weight = 0.0
-    
-    # Generate kernel weights dari formula Gaussian
     for v in range(-radius, radius + 1):
         row = []
         for u in range(-radius, radius + 1):
-            # Hitung jarak dari center, scaled by sigma
-            scaled_u = u / sigma
-            scaled_v = v / sigma
-            distance_squared = scaled_u * scaled_u + scaled_v * scaled_v
-            
-            # Gaussian formula: exp(-0.5 × distance_squared)
-            weight = math.exp(-0.5 * distance_squared)
+            weight = math.exp(-(u * u + v * v) / (2 * sigma * sigma))
             row.append(weight)
             total_weight += weight
         kernel.append(row)
-    
-    # Normalize kernel sehingga sum = 1.0
+
     for y in range(size):
         for x in range(size):
             kernel[y][x] = kernel[y][x] / total_weight
-    
+
     return kernel
 
 
@@ -594,7 +579,7 @@ def gaussian_filter(image, size=3, sigma=None):
     return result
 ```
 
-### ✅ Contoh
+### Contoh
 
 ```
 Input dengan noise:      Output (Gaussian 3×3):
@@ -609,7 +594,7 @@ Noise (255) menjadi lebih halus dan terdistribusi ke tetangga
 
 ## 5. PSNR (Peak Signal-to-Noise Ratio)
 
-### 📖 Teori
+### Teori
 
 **PSNR** mengukur kualitas image dengan membandingkan **nilai piksel** original dan restored.
 
@@ -621,7 +606,7 @@ Noise (255) menjadi lebih halus dan terdistribusi ke tetangga
 - PSNR 20-30 dB: Cukup (ada distorsi)
 - PSNR < 20 dB: Buruk (banyak distorsi)
 
-### 🧮 Rumus Matematika
+### Rumus Matematika
 
 **Mean Squared Error (MSE):**
 ```
@@ -649,7 +634,7 @@ PSNR = 10 × log₁₀(255² / 100)
      = 28.13 dB
 ```
 
-### 💻 Implementasi Kode
+### Implementasi Kode
 
 ```python
 def psnr(original, restored):
@@ -684,7 +669,7 @@ def psnr(original, restored):
     return 10 * math.log10((255 * 255) / mse)
 ```
 
-### ✅ Contoh
+### Contoh
 
 ```
 Original image: [100, 102, 101, ...]
@@ -696,14 +681,14 @@ MSE = 500 / 65536 ≈ 0.00763
 
 PSNR = 10 × log₁₀(65025 / 0.00763)
      ≈ 10 × 3.917
-     ≈ 39.17 dB ✓ (Sangat baik)
+     ≈ 39.17 dB (Sangat baik)
 ```
 
 ---
 
 ## 6. SSIM (Structural Similarity Index)
 
-### 📖 Teori
+### Teori
 
 **SSIM** mengukur **kemiripan struktur** antara dua image, bukan hanya nilai piksel.
 
@@ -723,7 +708,7 @@ Mempertimbangkan tiga komponen:
 - Lebih sensitif terhadap distorsi struktur
 - Penghargaan untuk blur lebih dari distorsi acak
 
-### 🧮 Rumus Matematika
+### Rumus Matematika
 
 **Untuk blok 8×8 (non-overlapping):**
 
@@ -765,7 +750,7 @@ SSIM_final = (1/M) × Σ SSIM_block(i)
              i=1..M
 ```
 
-### 💻 Implementasi Kode
+### Implementasi Kode
 
 ```python
 def ssim_block_average(original, restored, block=8):
@@ -836,7 +821,7 @@ def ssim_block_average(original, restored, block=8):
     return sum(values) / len(values) if values else 1.0
 ```
 
-### ✅ Contoh
+### Contoh
 
 ```
 Blok 8×8 dari original:  [100, 102, 101, ...]
@@ -849,7 +834,7 @@ Blok 8×8 dari restored:  [101, 100, 101, ...]
 σₐᵦ ≈ 1.4
 
 SSIM_block ≈ (2×100.5×100.3 + C₁)(2×1.4 + C₂) / (...)
-           ≈ 0.95 ✓ (Sangat mirip)
+           ≈ 0.95 (Sangat mirip)
 
 Jika 16 blok total, masing-masing ≈ 0.95
 SSIM_final = (0.95 + 0.95 + ... ) / 16 ≈ 0.95
@@ -857,7 +842,7 @@ SSIM_final = (0.95 + 0.95 + ... ) / 16 ≈ 0.95
 
 ---
 
-## 📚 Referensi
+## Referensi
 
 1. **Noise Modeling:**
    - Gonzalez & Woods. "Digital Image Processing" (3rd ed.)

@@ -1,14 +1,14 @@
-"""Jalankan: python -B -m unittest -v test_manual_filters.py."""
+"""Jalankan: python -B -m unittest -v tests/test_filters.py."""
 import math
 import unittest
 
-from denoise_manual import (
+from citra import (
     adaptive_median_filter, gaussian_filter, gaussian_kernel,
     insertion_sort, median_filter,
 )
 
 
-class ManualFilterTests(unittest.TestCase):
+class FilterTests(unittest.TestCase):
     def test_sort_duplicates_and_input_preserved(self):
         values = [255, 0, 100, 100, 2]
         self.assertEqual(insertion_sort(values), [0, 2, 100, 100, 255])
@@ -39,7 +39,7 @@ class ManualFilterTests(unittest.TestCase):
             for fn in (median_filter, adaptive_median_filter, gaussian_filter):
                 self.assertEqual(fn(image), image)
 
-    def test_default_gaussian_matches_legacy_kernel(self):
+    def test_default_gaussian_kernel(self):
         expected = [[1, 2, 1], [2, 4, 2], [1, 2, 1]]
         kernel = gaussian_kernel()
         for y in range(3):

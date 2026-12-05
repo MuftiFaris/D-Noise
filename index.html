@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Bandingkan pemulihan citra dengan tiga filter manual dan grafik dari piksel nyata.">
+  <meta name="description" content="Bandingkan pemulihan citra dengan tiga filter dan grafik dari piksel nyata.">
   <title>Ruang Citra — Perbandingan Denoising</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
   <a class="skip-link" href="#workspace">Lewati ke eksperimen</a>
   <header class="masthead"><div class="wordmark">Ruang Citra</div></header>
   <main class="page">
-    <div class="page-heading"><div><p class="eyebrow">PENGOLAHAN CITRA / FILTER SPASIAL</p><h1>Dari noise, kembali ke detail.</h1></div></div>
+    <div class="page-heading"><div><p class="eyebrow">PENGOLAHAN CITRA / FILTER SPASIAL</p><h1>Perbandingan Filter Denoising</h1></div></div>
     <div class="lab-layout">
       <aside class="setup" aria-label="Pengaturan eksperimen"><fieldset id="configuration">
         <div class="section-label"><h2>01 / Pilih citra</h2><span id="gallery-count">Memuat…</span></div>
@@ -28,26 +28,26 @@
       <section id="workspace" class="workspace visual-workspace" aria-label="Perbandingan citra">
         <div class="workspace-top"><span id="experiment-meta">Eksperimen baru</span><span id="state-label">Pilih citra</span></div>
         <p id="status" class="status" role="status" aria-live="polite">Pilih foto dari galeri, lalu pilih persentase noise.</p>
-        <div class="panel-heading"><div><p class="eyebrow">MASUKAN / SEBELUM RESTORASI</p><h2>Satu acuan. Satu pola noise.</h2></div></div>
+        <div class="panel-heading"><div><p class="eyebrow">MASUKAN / SEBELUM RESTORASI</p><h2>Citra Asli dan Citra Noisy</h2></div></div>
         <div class="image-pair input-images">
           <figure><div class="image-frame"><img id="original-image" alt="Citra asli tanpa noise" hidden><span id="original-placeholder">Pilih citra dari galeri</span></div><figcaption>Citra asli <span>Acuan</span></figcaption></figure>
           <figure><div class="image-frame"><img id="noisy-image" alt="Citra dengan salt-and-pepper noise" hidden><span id="noise-placeholder">Menunggu pilihan noise</span></div><figcaption>Salt-and-pepper <span id="noise-caption">Belum dibuat</span></figcaption></figure>
         </div><p id="noise-description" class="support input-note">Noise akan dibuat setelah kamu memilih persentasenya.</p>
-        <div class="panel-heading result-heading"><div><p class="eyebrow">RESTORASI / TIGA METODE</p><h2>Lihat pikselnya dipulihkan.</h2><p class="support">Tiap metode menerima citra noisy yang sama.</p></div><span id="run-count" class="run-count">0 / 3 selesai</span></div>
+        <div class="panel-heading result-heading"><div><p class="eyebrow">RESTORASI / TIGA METODE</p><h2>Hasil Pemulihan Tiga Metode</h2><p class="support">Tiap metode menerima citra noisy yang sama.</p></div><span id="run-count" class="run-count">0 / 3 selesai</span></div>
         <div id="method-cards" class="method-cards"></div>
         <p class="animation-note support">Saat filter berjalan, garis mengikuti baris yang selesai dihitung. Area di bawah garis masih menampilkan noisy. Kecepatan mengikuti komputasi; animasi dapat singkat pada citra kecil.</p>
         <section id="summary-panel" class="visual-summary" hidden aria-label="Analisis hasil">
-          <div class="panel-heading"><div><p class="eyebrow">ANALISIS / TERHADAP CITRA ASLI</p><h2>Bandingkan hasilnya.</h2></div><button id="download-csv" class="quiet" disabled>Unduh metrik CSV</button></div>
+          <div class="panel-heading"><div><p class="eyebrow">ANALISIS / TERHADAP CITRA ASLI</p><h2>Ringkasan Metrik dan Grafik</h2></div><button id="download-csv" class="quiet" disabled>Unduh metrik CSV</button></div>
           <div class="table-scroll"><table class="scores"><thead><tr><th>Citra / metode</th><th>MSE ↓</th><th>PSNR (dB) ↑</th><th>SSIM ↑</th></tr></thead><tbody id="score-body"></tbody></table></div>
           <div class="analysis-toolbar"><label class="chart-control">Bandingkan <select id="analysis-method"><option value="all">Semua metode</option><option value="0">Median</option><option value="1">Adaptive Median</option><option value="2">Gaussian</option></select></label><button id="download-chart-csv" class="quiet" disabled>Unduh data grafik</button></div><div id="summary-analysis"></div>
           <p class="support">SSIM memakai rata-rata blok 8×8 tidak tumpang tindih. PSNR acuan identik adalah ∞. Angka tampilan dibulatkan; CSV menyimpan presisi perhitungan.</p>
         </section>
-        <section id="catatan" class="method-notes"><div><p class="eyebrow">TENTANG EKSPERIMEN</p><h2>Visual di layar, rumus di kode.</h2><p>Seluruh hasil dan grafik berasal dari piksel percobaan yang sedang berjalan.</p></div><div>
-          <details><summary>Konfigurasi perbandingan</summary><p>Median 3×3, Adaptive Median 3×3 sampai 7×7, dan Gaussian 3×3 dengan sigma ≈ 0,8493218. Ketiganya memakai replicate padding dan citra noisy yang sama. Semua metrik menggunakan citra asli sebagai acuan.</p></details>
-          <details><summary>Letak rumus manual</summary><p>Folder <code>rumus_manual/</code>: <code>filters.py</code> untuk tiga filter, <code>noise.py</code> untuk salt-and-pepper, <code>metrics.py</code> untuk MSE/PSNR/SSIM, dan <code>analysis.py</code> untuk histogram serta profil intensitas. Tidak menggunakan fungsi filter atau metrik library pihak ketiga.</p></details>
-          <details><summary>Animasi dan data</summary><p>Pratinjau dikirim dari baris keluaran yang benar-benar selesai dihitung. Transisi tampilan membantu membaca perubahan; bukan simulasi hasil filter. Citra berasal dari <a href="https://github.com/cszn/FFDNet/tree/master/testsets/Set12" target="_blank" rel="noreferrer">Set12 / FFDNet</a>.</p></details>
+        <section id="catatan" class="method-notes"><div><p class="eyebrow">TENTANG EKSPERIMEN</p><h2>Catatan Metode</h2><p>Seluruh hasil dan grafik berasal dari piksel percobaan yang sedang berjalan.</p></div><div>
+          <details><summary>Konfigurasi perbandingan</summary><p>Median 3×3, Adaptive Median 3×3 sampai 7×7, dan Gaussian 3×3 dengan kernel standar [1,2,1; 2,4,2; 1,2,1] / 16. Ketiganya memakai replicate padding dan citra noisy yang sama. Semua metrik menggunakan citra asli sebagai acuan.</p></details>
+          <details><summary>Letak rumus</summary><p>Semua rumus ada di <code>citra.py</code>: noise salt-and-pepper, tiga filter, MSE/PSNR/SSIM, serta histogram dan profil intensitas. Tidak menggunakan fungsi filter atau metrik library pihak ketiga.</p></details>
+          <details><summary>Animasi dan data</summary><p>Pratinjau dikirim dari baris keluaran yang selesai dihitung. Citra berasal dari <a href="https://github.com/cszn/FFDNet/tree/master/testsets/Set12" target="_blank" rel="noreferrer">Set12 / FFDNet</a>.</p></details>
         </div></section>
-        <footer class="footer"><span>Ruang Citra</span><span>Restorasi citra, dilihat dari perubahannya.</span><a href="#workspace">Kembali ke atas ↑</a></footer>
+        <footer class="footer"><span>Ruang Citra</span><span>Perbandingan Filter Denoising Set12</span><a href="#workspace">Kembali ke atas ↑</a></footer>
       </section>
     </div>
   </main>

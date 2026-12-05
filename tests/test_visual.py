@@ -5,9 +5,10 @@ import random
 import time
 import unittest
 from pathlib import Path
-import denoise_manual as core
+import citra as core
+import denoise
 import server
-from test_lesson_engine import Request
+from test_server import Request
 
 
 class VisualTests(unittest.TestCase):
@@ -22,10 +23,10 @@ class VisualTests(unittest.TestCase):
                 self.assertEqual(total,25)
                 self.assertEqual(rows,result[:done])
 
-    def test_streamed_frames_match_manual_partial_and_final_images(self):
+    def test_streamed_frames_match_partial_and_final_images(self):
         image=[[255 if (x+y)%4==0 else x*10+y for x in range(9)] for y in range(25)]
         token='visual-test'
-        server.SESSIONS[token]=dict(clean=image,noisy=image,results={},created=time.monotonic(),busy=False)
+        server.sessions[token]=dict(clean=image,noisy=image,results={},created=time.monotonic(),busy=False)
         try:
             for method,fn in enumerate((core.median_filter,core.adaptive_median_filter,core.gaussian_filter)):
                 req=Request('/api/process',dict(session=token,method=method));server.Handler.do_POST(req)
@@ -35,19 +36,16 @@ class VisualTests(unittest.TestCase):
                 restored=fn(image)
                 for frame in frames:
                     expected=restored[:frame['done']]+image[frame['done']:]
-                    self.assertEqual(base64.b64decode(frame['image'].split(',')[1]),core.png_gray_bytes(expected))
+                    self.assertEqual(base64.b64decode(frame['image'].split(',')[1]),denoise.png_gray_bytes(expected))
                 self.assertEqual(frames[-1]['done'],25)
                 self.assertEqual(frames[-1]['image'],events[-1]['image'])
-                self.assertFalse(server.SESSIONS[token]['busy'])
-        finally:server.SESSIONS.pop(token,None)
+                self.assertFalse(server.sessions[token]['busy'])
+        finally:server.sessions.pop(token,None)
 
-    def test_formula_functions_are_owned_by_one_package(self):
-        import lesson_engine
-        for name in ('pad_image','median_filter','adaptive_median_filter','gaussian_filter','add_salt_pepper','psnr','ssim_block_average'):
-            self.assertTrue(getattr(core,name).__module__.startswith('rumus_manual.'),name)
-        for name in ('filter_trace','manual_metrics','image_analysis'):
-            self.assertTrue(getattr(lesson_engine,name).__module__.startswith('rumus_manual.'),name)
-        self.assertEqual(server.detailed_metrics.__module__,'rumus_manual.metrics')
+    def test_formula_functions_are_owned_by_one_module(self):
+        for name in ('pad_image','median_filter','adaptive_median_filter','gaussian_filter','add_salt_pepper','psnr','ssim_block_average','filter_trace','evaluate_metrics','image_analysis'):
+            self.assertEqual(getattr(core,name).__module__,'citra',name)
+        self.assertEqual(server.evaluate_metrics.__module__,'citra')
 
 
 if __name__=='__main__':unittest.main()

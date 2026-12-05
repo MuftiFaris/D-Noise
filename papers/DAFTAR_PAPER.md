@@ -22,4 +22,4 @@ Kumpulan ini berisi 10 paper yang berhubungan dengan penghilangan noise pada cit
 - Baca nomor **4** untuk memahami SSIM; PSNR dibahas bersama MSE di paper perbandingan.
 - Gunakan nomor **8** sebagai contoh studi yang sangat dekat dengan topik proyek.
 
-Semua PDF pada folder ini diperoleh dari tautan sumber terbuka yang dicantumkan. Hak cipta dan lisensi tetap mengikuti masing-masing penerbit/penulis. Daftar ini untuk bacaan awal, bukan jaminan semua sumber memiliki kualitas/metode setara; periksa metodologi dan tahun terbit sebelum dijadikan landasan utama.
+Semua PDF pada folder ini diambil dari tautan sumber terbuka yang dicantumkan, dengan hak cipta dan lisensi mengikuti penerbit atau penulis masing-masing.

@@ -4,14 +4,16 @@ import math
 import random
 import unittest
 
-import denoise_manual as core
-import lesson_engine as engine
+import citra as core
+import citra as engine
 import server
 
 
 class Request:
-    """Exercise real handlers without opening a network port or browser."""
-    do_lesson = server.Handler.do_lesson
+    emit = server.Handler.emit
+    handle_prepare = server.Handler.handle_prepare
+    handle_trace = server.Handler.handle_trace
+    handle_process = server.Handler.handle_process
     def __init__(self, path, body):
         raw = json.dumps(body).encode()
         self.path, self.rfile = path, io.BytesIO(raw)
@@ -45,10 +47,10 @@ class LessonTests(unittest.TestCase):
             fn(self.image,on_progress=lambda done,total:calls.append((done,total)))
             self.assertEqual(calls,[(i,7) for i in range(1,8)])
 
-    def test_metrics_match_existing_manual_definitions(self):
+    def test_metrics_match_existing_definitions(self):
         for fn in (core.median_filter, core.adaptive_median_filter, core.gaussian_filter):
             restored=fn(self.image)
-            m=engine.manual_metrics(self.image,restored)
+            m=engine.evaluate_metrics(self.image,restored)
             self.assertAlmostEqual(m['psnr'],core.psnr(self.image,restored),places=12)
             self.assertAlmostEqual(m['ssim'],core.ssim_block_average(self.image,restored),places=12)
             self.assertAlmostEqual(m['mse'],m['sum_squared_error']/m['pixel_count'])
@@ -60,7 +62,7 @@ class LessonTests(unittest.TestCase):
             self.assertAlmostEqual(sum(p['ab'] for p in b['pairs']),b['cov_sum'])
 
     def test_identical_images_and_single_pixel_are_finite_json(self):
-        m=engine.manual_metrics([[80]],[[80]])
+        m=engine.evaluate_metrics([[80]],[[80]])
         self.assertEqual(m['mse'],0)
         self.assertIsNone(m['psnr'])
         self.assertEqual(m['ssim'],1)
@@ -68,7 +70,7 @@ class LessonTests(unittest.TestCase):
 
     def test_metric_progress_ends_at_exact_totals(self):
         calls=[]
-        engine.manual_metrics(self.image,core.median_filter(self.image),lambda phase,done,total,acc:calls.append((phase,done,total,acc)))
+        engine.evaluate_metrics(self.image,core.median_filter(self.image),lambda phase,done,total,acc:calls.append((phase,done,total,acc)))
         mse=[x for x in calls if x[0]=='mse'];ssim=[x for x in calls if x[0]=='ssim']
         self.assertEqual(mse[-1][1:3],(7,7))
         self.assertEqual(ssim[-1][1:3],(2,2))
@@ -76,7 +78,7 @@ class LessonTests(unittest.TestCase):
     def test_stream_handler_progress_then_results_and_cache(self):
         import time
         token='test-session'
-        server.SESSIONS[token]=dict(clean=self.image,noisy=self.image,results={},created=time.monotonic(),busy=False)
+        server.sessions[token]=dict(clean=self.image,noisy=self.image,results={},created=time.monotonic(),busy=False)
         for method in range(3):
             request=Request('/api/process',dict(session=token,method=method))
             server.Handler.do_POST(request)
@@ -91,19 +93,19 @@ class LessonTests(unittest.TestCase):
             cached=json.loads(again.wfile.getvalue())
             self.assertTrue(cached['cached'])
             self.assertEqual(cached['metrics'],events[-1]['metrics'])
-        self.assertFalse(server.SESSIONS[token]['busy'])
-        del server.SESSIONS[token]
+        self.assertFalse(server.sessions[token]['busy'])
+        del server.sessions[token]
 
     def test_invalid_session_method_and_coordinates(self):
         import time
         for path,body in [('/api/process',{'session':'missing','method':0}),('/api/prepare',{'image':'../server.py','noise':10,'seed':42})]:
             request=Request(path,body);server.Handler.do_POST(request);self.assertEqual(request.status,400)
-        server.SESSIONS['coord']=dict(clean=self.image,noisy=self.image,results={},created=time.monotonic(),busy=False)
+        server.sessions['coord']=dict(clean=self.image,noisy=self.image,results={},created=time.monotonic(),busy=False)
         for method,x,y in [(3,0,0),(0,-1,0),(0,9,0),(0,0,7),(True,0,0)]:
             r=Request('/api/trace',dict(session='coord',method=method,x=x,y=y))
             server.Handler.do_POST(r)
             self.assertEqual(r.status,400)
-        del server.SESSIONS['coord']
+        del server.sessions['coord']
 
 
 if __name__=='__main__':
