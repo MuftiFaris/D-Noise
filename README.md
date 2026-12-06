@@ -1,4 +1,4 @@
-# Ruang Citra — Perbandingan Denoising
+# D-Noise — Perbandingan Denoising
 
 Website lokal untuk membandingkan Median, Adaptive Median, dan Gaussian terhadap salt-and-pepper noise pada citra grayscale Set12. Seluruh rumus filter dan metrik ditulis langsung di `citra.py`.
 
