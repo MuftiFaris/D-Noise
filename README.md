@@ -38,7 +38,7 @@ fungsi bantu   padding, tetangga, insertion sort
 noise          salt-and-pepper
 filter         Median, Adaptive Median, Gaussian
 metrik         MSE, PSNR, SSIM
-analisis       histogram, profil intensitas, trace satu piksel
+analisis       histogram dan profil intensitas
 ```
 
 Server memanggil rumus dari `citra.py` dan baca/tulis PNG dari `denoise.py`. `charts.js` menggambar grafik SVG dari data yang dikirim server.
@@ -73,6 +73,6 @@ python -B -m unittest discover -s tests -v
 node tests/test_visual.cjs
 ```
 
-Node hanya untuk pengujian alur antarmuka, bukan syarat menjalankan situs. Tes memeriksa rumus, tepi citra, trace, progres, pratinjau tiap baris, kecocokan metrik dan grafik, alur otomatis, reset, serta pemulihan setelah error.
+Node hanya untuk pengujian alur antarmuka, bukan syarat menjalankan situs. Tes memeriksa rumus, tepi citra, progres, pratinjau tiap baris, kecocokan metrik dan grafik, alur otomatis, reset, serta pemulihan setelah error.
 
-Sesi disimpan di memori server, maksimum 8 sesi dan kedaluwarsa 90 menit. Restart menghapus sesi. Rute `/api/images`, `/api/prepare`, `/api/process`, dan `/api/trace` tersedia.
+Sesi disimpan di memori server, maksimum 8 sesi dan kedaluwarsa 90 menit. Restart menghapus sesi. Rute `/api/images`, `/api/prepare`, dan `/api/process` tersedia.

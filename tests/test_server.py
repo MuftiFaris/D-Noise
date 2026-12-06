@@ -12,7 +12,6 @@ import server
 class Request:
     emit = server.Handler.emit
     handle_prepare = server.Handler.handle_prepare
-    handle_trace = server.Handler.handle_trace
     handle_process = server.Handler.handle_process
     def __init__(self, path, body):
         raw = json.dumps(body).encode()
@@ -34,13 +33,6 @@ class LessonTests(unittest.TestCase):
         rng = random.Random(42)
         self.image = [[rng.randrange(256) for _ in range(9)] for _ in range(7)]
 
-    def test_trace_matches_actual_filter_at_every_pixel_and_border(self):
-        for method, fn in enumerate((core.median_filter, core.adaptive_median_filter, core.gaussian_filter)):
-            output = fn(self.image)
-            for y in range(7):
-                for x in range(9):
-                    self.assertEqual(engine.filter_trace(self.image,method,x,y)['value'],output[y][x])
-
     def test_filter_progress_is_actual_completed_rows(self):
         for fn in (core.median_filter, core.adaptive_median_filter, core.gaussian_filter):
             calls=[]
@@ -53,13 +45,12 @@ class LessonTests(unittest.TestCase):
             m=engine.evaluate_metrics(self.image,restored)
             self.assertAlmostEqual(m['psnr'],core.psnr(self.image,restored),places=12)
             self.assertAlmostEqual(m['ssim'],core.ssim_block_average(self.image,restored),places=12)
-            self.assertAlmostEqual(m['mse'],m['sum_squared_error']/m['pixel_count'])
-            b=m['ssim_block']
-            self.assertEqual(b['n'],56)
-            self.assertEqual(b['divisor'],55)
-            self.assertAlmostEqual(b['value'],b['numerator']/b['denominator'])
-            self.assertAlmostEqual(sum(p['aa'] for p in b['pairs']),b['va_sum'])
-            self.assertAlmostEqual(sum(p['ab'] for p in b['pairs']),b['cov_sum'])
+            expected_mse = sum(
+                (self.image[y][x] - restored[y][x]) ** 2
+                for y in range(len(self.image))
+                for x in range(len(self.image[0]))
+            ) / (len(self.image) * len(self.image[0]))
+            self.assertAlmostEqual(m['mse'], expected_mse)
 
     def test_identical_images_and_single_pixel_are_finite_json(self):
         m=engine.evaluate_metrics([[80]],[[80]])
@@ -70,7 +61,7 @@ class LessonTests(unittest.TestCase):
 
     def test_metric_progress_ends_at_exact_totals(self):
         calls=[]
-        engine.evaluate_metrics(self.image,core.median_filter(self.image),lambda phase,done,total,acc:calls.append((phase,done,total,acc)))
+        engine.evaluate_metrics(self.image,core.median_filter(self.image),lambda phase,done,total:calls.append((phase,done,total)))
         mse=[x for x in calls if x[0]=='mse'];ssim=[x for x in calls if x[0]=='ssim']
         self.assertEqual(mse[-1][1:3],(7,7))
         self.assertEqual(ssim[-1][1:3],(2,2))
@@ -96,16 +87,16 @@ class LessonTests(unittest.TestCase):
         self.assertFalse(server.sessions[token]['busy'])
         del server.sessions[token]
 
-    def test_invalid_session_method_and_coordinates(self):
+    def test_invalid_session_and_method(self):
         import time
         for path,body in [('/api/process',{'session':'missing','method':0}),('/api/prepare',{'image':'../server.py','noise':10,'seed':42})]:
             request=Request(path,body);server.Handler.do_POST(request);self.assertEqual(request.status,400)
-        server.sessions['coord']=dict(clean=self.image,noisy=self.image,results={},created=time.monotonic(),busy=False)
-        for method,x,y in [(3,0,0),(0,-1,0),(0,9,0),(0,0,7),(True,0,0)]:
-            r=Request('/api/trace',dict(session='coord',method=method,x=x,y=y))
+        server.sessions['invalid']=dict(clean=self.image,noisy=self.image,results={},created=time.monotonic(),busy=False)
+        for method in (3, True):
+            r=Request('/api/process',dict(session='invalid',method=method))
             server.Handler.do_POST(r)
             self.assertEqual(r.status,400)
-        del server.sessions['coord']
+        del server.sessions['invalid']
 
 
 if __name__=='__main__':

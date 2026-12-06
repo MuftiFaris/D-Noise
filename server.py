@@ -13,7 +13,6 @@ from citra import (
     adaptive_median_filter,
     add_salt_pepper,
     evaluate_metrics,
-    filter_trace,
     gaussian_filter,
     image_analysis,
     median_filter,
@@ -89,18 +88,10 @@ class Handler(SimpleHTTPRequestHandler):
         h, w = len(clean), len(clean[0])
         analysis = {"original": image_analysis(clean), "noisy": image_analysis(noisy)}
 
-        baseline = {}
-        for label, candidate in (("original", clean), ("noisy", noisy)):
-            measured = evaluate_metrics(clean, candidate)
-            baseline[label] = {key: measured[key] for key in ("mse", "psnr", "ssim")}
-
-        x0, y0, best = w // 2, h // 2, float("inf")
-        for y in range(h):
-            for x in range(w):
-                if clean[y][x] != noisy[y][x]:
-                    distance = (x - w // 2) ** 2 + (y - h // 2) ** 2
-                    if distance < best:
-                        x0, y0, best = x, y, distance
+        baseline = {
+            "original": evaluate_metrics(clean, clean),
+            "noisy": evaluate_metrics(clean, noisy),
+        }
 
         token = uuid.uuid4().hex
         session = {
@@ -129,33 +120,24 @@ class Handler(SimpleHTTPRequestHandler):
             "width": w,
             "height": h,
             "count": round(w * h * level / 100),
-            "x": x0,
-            "y": y0,
             "original": image_data(clean),
             "noisy": image_data(noisy),
             "analysis": analysis,
             "baseline": baseline,
         })
 
-    def handle_trace(self, session, method, body):
-        x, y = integer(body, "x"), integer(body, "y")
-        if not (0 <= x < len(session["noisy"][0]) and 0 <= y < len(session["noisy"])):
-            raise ValueError("Koordinat di luar gambar.")
-        self.send_json(200, filter_trace(session["noisy"], method, x, y))
-
     def handle_process(self, session, method):
         if method in session["results"]:
             self.emit({"type": "result", "cached": True, **session["results"][method]})
             return
 
-        def progress(phase, done, total, accumulator=None):
+        def progress(phase, done, total):
             if done == 1 or done == total or done % max(1, total // 40) == 0:
                 self.emit({
                     "type": "progress",
                     "phase": phase,
                     "done": done,
                     "total": total,
-                    "accumulator": accumulator,
                 })
 
         fn = (median_filter, adaptive_median_filter, gaussian_filter)[method]
@@ -190,7 +172,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.emit({"type": "result", "cached": False, **result})
 
     def do_POST(self):
-        if self.path not in ("/api/prepare", "/api/trace", "/api/process"):
+        if self.path not in ("/api/prepare", "/api/process"):
             self.send_json(404, {"error": "Halaman tidak ditemukan."})
             return
 
@@ -213,10 +195,6 @@ class Handler(SimpleHTTPRequestHandler):
             method = integer(body, "method")
             if method not in (0, 1, 2):
                 raise ValueError("Metode tidak dikenal.")
-
-            if self.path == "/api/trace":
-                self.handle_trace(session, method, body)
-                return
 
             with session_lock:
                 if session["busy"]:

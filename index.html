@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/lab.css?v=5">
-  <script src="/app.js?v=5" defer></script>
+  <script src="/app.js?v=7" defer></script>
   <script src="/charts.js?v=5" defer></script>
 </head>
 <body>
@@ -22,7 +22,7 @@
         <div class="section-label"><h2>01 / Pilih citra</h2><span id="gallery-count">Memuat…</span></div>
         <p class="support">Set12 · citra grayscale bersih.</p><div id="image-gallery" class="gallery" aria-label="Galeri citra Set12"></div><p id="selected-name" class="selection-caption">Belum ada gambar dipilih.</p>
         <div class="control-group"><label>02 / Pilih tingkat noise</label><div class="noise-options" role="group" aria-label="Persentase salt-and-pepper noise"><button type="button" data-noise="5" aria-pressed="false" disabled>5%</button><button type="button" data-noise="10" aria-pressed="false" disabled>10%</button><button type="button" data-noise="20" aria-pressed="false" disabled>20%</button><button type="button" data-noise="30" aria-pressed="false" disabled>30%</button></div><p class="support">Setelah dipilih, noise dan ketiga filter langsung diproses.</p></div>
-        <div class="control-group"><label for="seed-input">Seed pengacakan</label><input id="seed-input" type="number" min="0" max="2147483647" step="1" value="42"><p class="support">Seed sama mengulang pola noise yang sama.</p></div>
+        <div class="control-group"><label for="seed-input">Seed pengacakan</label><input id="seed-input" type="number" min="0" max="2147483647" step="1" value="0"><p class="support">Otomatis 42 + 1000i + 10p sesuai citra &amp; noise; bisa diubah manual lalu tekan Jalankan ulang.</p></div>
         <button id="prepare-button" class="primary full" type="button" disabled>Jalankan ulang <span aria-hidden="true">↻</span></button>
       </fieldset></aside>
       <section id="workspace" class="workspace visual-workspace" aria-label="Perbandingan citra">

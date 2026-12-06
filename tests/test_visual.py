@@ -43,7 +43,7 @@ class VisualTests(unittest.TestCase):
         finally:server.sessions.pop(token,None)
 
     def test_formula_functions_are_owned_by_one_module(self):
-        for name in ('pad_image','median_filter','adaptive_median_filter','gaussian_filter','add_salt_pepper','psnr','ssim_block_average','filter_trace','evaluate_metrics','image_analysis'):
+        for name in ('pad_image','median_filter','adaptive_median_filter','gaussian_filter','add_salt_pepper','psnr','ssim_block_average','evaluate_metrics','image_analysis'):
             self.assertEqual(getattr(core,name).__module__,'citra',name)
         self.assertEqual(server.evaluate_metrics.__module__,'citra')
 

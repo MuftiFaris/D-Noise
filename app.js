@@ -3,12 +3,19 @@
 const $ = selector => document.querySelector(selector);
 const labels = ['Median Filter', 'Adaptive Median', 'Gaussian Filter'];
 const state = {
+  images: [],
   name: null,
   noise: null,
   session: null,
   busy: false,
   results: [null, null, null]
 };
+
+function defaultSeed(imageName, noiseLevel) {
+  const index = state.images.indexOf(imageName);
+  if (index < 0 || noiseLevel === null) return 0;
+  return 42 + index * 1000 + Math.trunc(noiseLevel * 10);
+}
 
 const num = (value, digits = 3) => {
   if (value === null) return '∞';
@@ -108,6 +115,7 @@ async function loadGallery() {
     if (!data.images.length) {
       throw new Error('Dataset Set12 belum tersedia.');
     }
+    state.images = data.images;
     $('#gallery-count').textContent = `${data.images.length} gambar`;
     $('#image-gallery').innerHTML = data.images.map(name => (
       `<button class="gallery-item" type="button" data-image="${esc(name)}" aria-label="Pilih citra ${esc(name)}" aria-pressed="false">` +
@@ -357,6 +365,7 @@ $('#image-gallery').onclick = event => {
   if (!button || state.busy) return;
   state.name = button.dataset.image;
   state.noise = null;
+  $('#seed-input').value = '0';
   clearResults();
 
   document.querySelectorAll('[data-image]').forEach(b => {
@@ -381,6 +390,7 @@ document.querySelectorAll('[data-noise]').forEach(b => {
   b.onclick = () => {
     if (state.busy || !state.name) return;
     state.noise = Number(b.dataset.noise);
+    $('#seed-input').value = String(defaultSeed(state.name, state.noise));
     document.querySelectorAll('[data-noise]').forEach(x => {
       x.classList.toggle('selected', x === b);
       x.setAttribute('aria-pressed', String(x === b));
@@ -393,7 +403,7 @@ $('#seed-input').oninput = () => {
   if (!state.busy) {
     clearResults();
     $('#state-label').textContent = 'Seed berubah';
-    status('Seed berubah. Tekan Jalankan ulang atau pilih noise untuk membuat hasil baru.');
+    status('Seed custom diubah. Tekan Jalankan ulang untuk memakai seed ini.');
   }
 };
 
