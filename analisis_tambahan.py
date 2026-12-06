@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""Analisis tambahan buat laporan: sisa impulse (R), perubahan piksel bersih (A),
-ukuran jendela akhir adaptif filter yh bg, dan pengaruh ukuran jendela maksimum.
+"""Analisis tambahan untuk laporan: sisa impulse (R), perubahan piksel bersih (A),
+ukuran jendela akhir filter adaptif, dan pengaruh ukuran jendela maksimum.
 
-pke fungsi sama kaya denoise.py / citra.py dan skema seed yang sama
+Memakai fungsi yang sama dengan denoise.py / citra.py dan skema seed yang sama
 (seed = 42 + 1000 * indeks_citra + int(10 * persen)), sehingga citra noisy identik
 dengan yang dipakai pada hasil_metrik.csv.
 
@@ -20,25 +20,43 @@ import time
 from pathlib import Path
 
 from citra import (
-    add_salt_pepper, adaptive_pixel, adaptive_median_filter, evaluate_metrics,
-    gaussian_filter, median_filter, pad_image,
+    add_salt_pepper, adaptive_median_filter, evaluate_metrics, gaussian_filter,
+    insertion_sort, median_filter, neighborhood, pad_image,
 )
 from denoise import read_png_gray
 
 
+def window_size_and_value(src, center, y, x, max_size):
+    """Ulangi aturan adaptive median untuk satu piksel, lalu kembalikan
+    ukuran jendela akhir dan nilai keluarannya. Aturannya sama dengan
+    adaptive_pixel di citra.py; kecocokannya diperiksa di adaptive_with_window."""
+    chosen, size = center, 3
+    for size in range(3, max_size + 1, 2):
+        ordered = insertion_sort(neighborhood(src, y, x, size // 2, max_size // 2))
+        zmin, zmax = ordered[0], ordered[-1]
+        zmed = ordered[len(ordered) // 2]
+        lolos_a = zmed - zmin > 0 and zmed - zmax < 0
+        lolos_b = center - zmin > 0 and center - zmax < 0
+        chosen = center if (lolos_a and lolos_b) else zmed
+        if lolos_a:
+            break
+    return size, chosen
+
+
 def adaptive_with_window(noisy, max_size):
-    """Adaptive median yang juga mencatat ukuran jendela akhir tiap piksel."""
-    h, w = len(noisy), len(noisy[0])
+    """Keluaran adaptive median dari citra.py plus ukuran jendela akhir tiap piksel.
+    Nilai dari citra.py dipakai sebagai acuan dan dibandingkan dengan hitungan lokal."""
+    out = adaptive_median_filter(noisy, max_size)
     src = pad_image(noisy, max_size // 2)
-    out, sizes = [], []
-    for y in range(h):
-        row, srow = [], []
-        for x in range(w):
-            t = adaptive_pixel(src, noisy[y][x], y, x, max_size, trace=True)
-            row.append(t["value"])
-            srow.append(t["levels"][-1]["size"])
-        out.append(row)
-        sizes.append(srow)
+    sizes = []
+    for y in range(len(noisy)):
+        row = []
+        for x in range(len(noisy[0])):
+            size, value = window_size_and_value(src, noisy[y][x], y, x, max_size)
+            if value != out[y][x]:
+                raise RuntimeError(f"Hitungan ukuran jendela tidak cocok di ({x}, {y})")
+            row.append(size)
+        sizes.append(row)
     return out, sizes
 
 
