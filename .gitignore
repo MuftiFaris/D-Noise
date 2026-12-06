@@ -10,11 +10,9 @@ __pycache__/
 .vscode/
 .idea/
 
-# Generated output & backups
+# Hasil eksperimen yang bisa dibuat ulang
 hasil/
-papers_denoising.zip
-D-Noise/
-graphify-out/
+hasil_denoising/
+hasil_analisis/
+
 .DS_Store
-
-

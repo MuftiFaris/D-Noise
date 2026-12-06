@@ -1,70 +1,95 @@
-# D-Noise — Perbandingan Denoising
+# D-Noise
 
-Website lokal untuk membandingkan Median, Adaptive Median, dan Gaussian terhadap salt-and-pepper noise pada citra grayscale Set12. Seluruh rumus filter dan metrik ditulis langsung di `citra.py`.
+Program untuk membandingkan tiga filter penghilang noise pada citra grayscale yang kena salt-and-pepper noise:
 
-## Menjalankan
+- Median filter
+- Adaptive median filter
+- Gaussian filter
 
-Pasang dependensi (`Pillow` untuk baca/tulis PNG):
+Hasilnya diukur dengan MSE, PSNR, dan SSIM. Datanya memakai Set12 (12 citra). Ini proyek akhir mata kuliah Pengolahan Citra Digital.
+
+Semua rumus filter dan metrik ditulis sendiri di `citra.py`. Pustaka Pillow hanya dipakai untuk membaca dan menyimpan file PNG. Tidak ada fungsi filter dari pustaka lain.
+
+## Cara pakai
+
+Pasang dulu kebutuhannya:
 
 ```sh
 pip install -r requirements.txt
+```
+
+### 1. Lewat website
+
+```sh
 python server.py
 ```
 
-Buka `http://127.0.0.1:8000`. Untuk menjalankan evaluasi batch ke CSV dari terminal:
+Lalu buka `http://127.0.0.1:8000` di browser. Kalau port 8000 sudah dipakai, tambahkan `--port 8001` (atau angka lain).
+
+Cara memakainya:
+
+1. Pilih satu foto.
+2. Pilih tingkat noise: 5%, 10%, 20%, atau 30%.
+3. Ketiga filter jalan otomatis. Hasilnya muncul bertahap dari atas ke bawah.
+4. MSE, PSNR, dan SSIM muncul setelah filter selesai.
+5. Bandingkan hasilnya lewat grafik. Tabel dan data grafik bisa diunduh sebagai CSV.
+
+Seed noise diisi otomatis dengan rumus yang sama seperti di `denoise.py`, jadi hasil di website sama dengan hasil di CSV. Seed bisa diubah, lalu tekan **Jalankan ulang**.
+
+### 2. Lewat terminal (semua citra sekaligus)
 
 ```sh
 python denoise.py --input data/Set12 --output hasil_denoising
 ```
 
-## Alur visual
+Proses ini memakan waktu sekitar 1 sampai 2 menit. Hasilnya:
 
-1. Pilih foto. Citra asli langsung tampil.
-2. Pilih noise 5%, 10%, 20%, atau 30%. Citra noisy muncul, kemudian ketiga filter otomatis dijalankan berurutan dengan masukan noisy yang sama.
-3. Setiap kartu menampilkan pratinjau hasil dari atas ke bawah. Baris di atas garis merupakan keluaran yang sudah dihitung; baris di bawah masih noisy. Server mengirim pratinjau sekitar 12 kali per metode, tanpa jeda komputasi buatan. Pada gambar kecil proses bisa singkat.
-4. MSE, PSNR, dan SSIM muncul otomatis setelah filter selesai dihitung.
-5. Bandingkan grafik semua metode atau satu metode. Tombol pada setiap kartu memilih metode tersebut di grafik. Unduh metrik atau data titik grafik sebagai CSV.
+- folder `noisy/` berisi citra yang sudah diberi noise,
+- satu folder untuk tiap filter,
+- `hasil_metrik.csv`.
 
-Kontrol pengaturan dinonaktifkan selama proses. Mengubah foto atau seed membersihkan hasil sebelumnya. Setelah mengubah seed, pilih noise atau tekan **Jalankan ulang**. Kegagalan menampilkan pesan dan memungkinkan pengulangan; hasil metode yang sudah selesai tetap dapat dianalisis.
+Kolom CSV: `image`, `noise_percent`, `method`, `mse`, `psnr_db`, `ssim_block8`, `seed`. Baris `NoFilter` adalah citra noisy tanpa filter, jadi bisa dipakai sebagai pembanding.
 
-Animasi transisi menghormati pengaturan reduced motion. Kecepatan filter mengikuti waktu perhitungan sebenarnya, bukan timer.
+Pilihan lain: `--levels 5,10` untuk memilih tingkat noise, dan `--seed 7` untuk mengganti seed dasar.
 
-## Letak rumus
+### 3. Analisis tambahan
 
-Semua rumus ada di satu file, `citra.py`, dengan urutan:
+Skrip ini menghitung hal-hal yang dibahas di laporan: berapa noise yang masih tersisa, berapa piksel bersih yang ikut berubah, jendela akhir filter adaptif, dan pengaruh ukuran jendela maksimum (3, 5, 7, 9).
 
-```text
-fungsi bantu   padding, tetangga, insertion sort
-noise          salt-and-pepper
-filter         Median, Adaptive Median, Gaussian
-metrik         MSE, PSNR, SSIM
-analisis       histogram dan profil intensitas
+```sh
+python analisis_tambahan.py --levels 5,10,20,30 --output hasil_analisis
+python analisis_tambahan.py --aggregate --output hasil_analisis
 ```
 
-Server memanggil rumus dari `citra.py` dan baca/tulis PNG dari `denoise.py`. `charts.js` menggambar grafik SVG dari data yang dikirim server.
+Perintah pertama sekitar 2 menit. Perintah kedua mencetak semua tabelnya.
 
-`math` dipakai untuk operasi skalar (exp, akar, log), `random` untuk lokasi noise, dan `Pillow` hanya untuk membaca/menulis berkas PNG. Filter, pengurutan, normalisasi kernel, konvolusi, statistik, dan metrik tidak menggunakan library pengolahan citra pihak ketiga. HTTP server memakai standard library Python.
+Hubungan dengan laporan: Tabel 2 berasal dari `denoise.py`, sedangkan Tabel 3 dan Tabel 4 berasal dari `analisis_tambahan.py`.
 
-## Konfigurasi eksperimen
+## Isi folder
 
-- Dataset: Set12 di `data/Set12`, sumber FFDNet: https://github.com/cszn/FFDNet/tree/master/testsets/Set12.
-- Noise: lokasi unik sebanyak `round(lebar * tinggi * persen / 100)`, penggantian bergantian 0 dan 255, seed dapat diulang. Lokasi terpilih yang nilainya sudah sama mungkin tidak berubah.
-- Median: window 3x3, insertion sort.
-- Adaptive Median: window 3x3 hingga 7x7, tahap A dan B.
-- Gaussian: kernel 3x3 [1,2,1;2,4,2;1,2,1]/16. Bukan sigma 1.
-- Padding: replicate untuk semua filter. Hasil grayscale 8-bit; Gaussian dibulatkan half-up.
-- SSIM: mean, varians sampel, kovarians sampel per blok 8x8 tidak tumpang tindih, lalu rata-rata blok. Ini berbeda dari SSIM Gaussian 11x11.
-- MSE nol: PSNR tak hingga, ditulis `null` pada API dan ditampilkan sebagai simbol infinity. Tidak digambar sebagai batang dengan panjang hingga.
+```text
+citra.py              semua rumus: noise, tiga filter, MSE, PSNR, SSIM
+denoise.py            baca/tulis PNG dan evaluasi semua citra dari terminal
+analisis_tambahan.py  analisis tambahan untuk laporan
+server.py             server lokal untuk website
+index.html, app.js, charts.js, lab.css   tampilan website
+data/Set12/           12 citra uji
+docs/                 penjelasan teori dan rumus
+tests/                pengujian
+```
 
-## Grafik analisis
+Urutan isi `citra.py`: fungsi bantu (padding, tetangga, insertion sort), noise, filter, metrik, lalu analisis histogram dan profil intensitas.
 
-Profil intensitas mengambil baris tengah yang sama (`y = tinggi // 2`) pada semua citra, dengan sumbu intensitas 0 sampai 255 dan tanpa smoothing. Ini analisis lokal, bukan skor seluruh citra.
+## Pengaturan eksperimen
 
-Histogram menghitung frekuensi 256 intensitas dari seluruh piksel. Total semua bin harus sama dengan jumlah piksel. Histogram tidak menyimpan posisi spasial.
-
-Grafik MSE/PSNR/SSIM dan tabel mencakup citra asli, noisy, dan hasil metode yang selesai. Citra asli memiliki MSE 0, PSNR tak hingga, dan SSIM 1. SSIM memakai skala tetap -1 sampai 1. MSE dan PSNR memakai maksimum nilai hingga pada seri yang sedang ditampilkan, jadi baca sumbu ketika berpindah pilihan.
-
-CSV metrik memuat identitas citra, noise, seed, metode, MSE, PSNR, dan SSIM. CSV grafik memuat setiap titik profil dan bin histogram, termasuk baris y untuk profil. Nilai ekspor tidak dibulatkan seperti tampilan.
+- **Data:** Set12 dari [FFDNet](https://github.com/cszn/FFDNet/tree/master/testsets/Set12).
+- **Noise:** posisi dipilih acak tanpa pengulangan sebanyak `round(lebar × tinggi × persen / 100)`. Nilainya bergantian 0 dan 255. Seed tiap citra: `42 + 1000 × nomor_citra + 10 × persen`, jadi hasilnya bisa diulang.
+- **Median:** jendela 3×3, memakai insertion sort.
+- **Adaptive median:** jendela 3×3 sampai 7×7. Kalau sampai 7×7 belum menemukan nilai yang cocok, hasilnya median 7×7.
+- **Gaussian:** kernel 3×3 `[1 2 1; 2 4 2; 1 2 1] / 16`. Hasilnya dibulatkan ke integer 8 bit.
+- **Tepi citra:** semua filter memakai padding replicate (piksel tepi diulang).
+- **SSIM:** dihitung per blok 8×8 yang tidak tumpang tindih, lalu dirata-rata. Ini berbeda dari SSIM dengan jendela Gaussian 11×11, jadi angkanya tidak bisa langsung dibandingkan dengan paper yang memakai versi itu.
+- **PSNR:** kalau MSE sama dengan 0, PSNR tak hingga. Di CSV ditulis `inf`, di API `null`, dan di website ditampilkan sebagai simbol tak hingga.
 
 ## Pengujian
 
@@ -73,6 +98,14 @@ python -B -m unittest discover -s tests -v
 node tests/test_visual.cjs
 ```
 
-Node hanya untuk pengujian alur antarmuka, bukan syarat menjalankan situs. Tes memeriksa rumus, tepi citra, progres, pratinjau tiap baris, kecocokan metrik dan grafik, alur otomatis, reset, serta pemulihan setelah error.
+Perintah kedua hanya untuk menguji alur tampilan website. Node.js tidak dibutuhkan untuk menjalankan programnya.
 
-Sesi disimpan di memori server, maksimum 8 sesi dan kedaluwarsa 90 menit. Restart menghapus sesi. Rute `/api/images`, `/api/prepare`, dan `/api/process` tersedia.
+## Catatan
+
+- Website berjalan lokal saja (`127.0.0.1`), tidak bisa diakses dari komputer lain.
+- Sesi disimpan di memori server: maksimal 8 sesi dan kedaluwarsa setelah 90 menit. Kalau server di-restart, sesi hilang.
+- Penjelasan rumus ada di `docs/TEORI_DAN_RUMUS.md`.
+
+## Lisensi
+
+MIT. Lihat file `LICENSE`.
